@@ -1,0 +1,75 @@
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class DeploymentQuery(BaseModel):
+    namespace: str = Field(..., description="命名空间", examples=["test"])
+    deployment: str = Field(
+        ..., description="deployment名称", examples=["user-service"]
+    )
+
+
+class DeploymentStatus(BaseModel):
+    name: str
+    namespace: str
+    replicas: int
+    available_replicas: int
+    image: str | None
+    status: Literal["healthy", "degraded", "not_found"]
+
+
+class RolloutStatus(BaseModel):
+    deployment: str
+    namespace: str
+    rollout_status: Literal["success", "progressing", "failed", "not_found"]
+    message: str
+
+
+class ImageTagRequest(BaseModel):
+    image: str = Field(..., examples=["nginx:1.26"])
+
+
+class ImageValidationResult(BaseModel):
+    valid: bool
+    image: str
+    tag: str | None = None
+    reason: str
+
+
+class DiffManifestRequest(BaseModel):
+    namespace: str = Field(..., examples=["test"])
+    deployment: str = Field(..., examples=["user-service"])
+    target_image: str = Field(..., examples=["nginx:1.26"])
+
+
+class ManifestChange(BaseModel):
+    field: str
+    current: str | None
+    target: str | None
+
+
+class ManifestDiffResult(BaseModel):
+    changed: bool
+    changes: list[ManifestChange]
+
+
+class ReleasePlanRequest(BaseModel):
+    namespace: str = Field(..., examples=["test"])
+    deployment: str = Field(..., examples=["user-service"])
+    target_image: str = Field(..., examples=["nginx:1.26"])
+
+
+class ReleasePlan(BaseModel):
+    release_object: str
+    namespace: str
+    current_image: str | None
+    target_image: str
+    allowed: bool
+    blocked_reason: str | None = None
+    prechecks: list[str]
+    risks: list[str]
+    steps: list[str]
+    rollback_plan: list[str]
+    requires_approval: bool
+    dry_run_only: bool
