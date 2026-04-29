@@ -1,4 +1,5 @@
 import os
+from operator import setitem
 
 from dotenv import load_dotenv
 from pydantic import BaseModel
@@ -16,7 +17,6 @@ class Settings(BaseModel):
     openai_base_url: str | None = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
 
 settings = Settings()
-
 
 def validate_namespace(namespace: str) -> None:
     if namespace in settings.denied_namespaces:

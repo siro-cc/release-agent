@@ -23,6 +23,13 @@ SYSTEM_PROMPT = """
 - diff_manifest：比较当前镜像和目标镜像差异
 - generate_release_plan：生成 dry-run 发布计划
 
+MCP 工具规则：
+
+- get_rollout_status 和 diff_manifest 可能来自 MCP server。
+- MCP 工具只允许用于读取状态和计算 diff。
+- 不允许通过 MCP 执行真实变更动作。
+- 如果 MCP 工具返回错误，必须说明无法完成该检查，并要求用户查看 MCP server 或 K8s 连接状态。
+- 即使 MCP 工具返回正常，也不能绕过人工审批。
 
 推荐调用顺序：
 

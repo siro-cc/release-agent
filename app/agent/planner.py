@@ -1,6 +1,6 @@
 import json
 from typing import Any
-
+import os
 from app.agent.prompts import SYSTEM_PROMPT
 from app.agent.tool_registry import RELEASE_AGENT_TOOLS, dispatch_tool_call
 from app.schemas import AgentReleaseResponse, ToolCallTrace
@@ -53,14 +53,18 @@ def run_release_agent(user_input: str, debug: bool = False) -> AgentReleaseRespo
     ]
 
     traces: list[ToolCallTrace] = []
+    tools = _build_tools()
 
+    print("===== TOOLS SENT TO MODEL =====")
+    print(json.dumps(tools, ensure_ascii=False, indent=2))
+    print("================================")
     max_steps = 6
     for _ in range(max_steps):
         response = client.responses.create(
             model=settings.openai_model,
             instructions=SYSTEM_PROMPT,
             input=input_items,
-            tools=RELEASE_AGENT_TOOLS,
+            tools=tools,
             parallel_tool_calls=False,
         )
 
@@ -112,3 +116,38 @@ def run_release_agent(user_input: str, debug: bool = False) -> AgentReleaseRespo
         ),
         tool_calls=traces if debug else [],
     )
+
+
+def _build_tools() -> list[dict[str, Any]]:
+    """
+    - validate_image_tag / get_deployment / generate_release_plan 仍走本地 function calling
+    - get_rollout_status / diff_manifest 可走 MCP
+    """
+    mcp_server_url = os.getenv("MCP_SERVER_URL")
+
+    function_tools = [
+        tool
+        for tool in RELEASE_AGENT_TOOLS
+        if tool["name"] not in {"diff_manifest", "get_rollout_status"}
+    ]
+
+    if not mcp_server_url:
+        return RELEASE_AGENT_TOOLS
+
+    return [
+        *function_tools,
+        {
+            "type": "mcp",
+            "server_label": "release_agent_mcp",
+            "server_description": (
+                "Read-only kubernetes release tools."
+                "Provides rollout status and manifest diff for dev/test namespace."
+            ),
+            "server_url": mcp_server_url,
+            "require_approval": "never",
+            "allowed_tools": [
+                "get_rollout_status",
+                "diff_manifest",
+            ],
+        },
+    ]
