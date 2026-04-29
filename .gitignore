@@ -8,3 +8,9 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Local environment
+.env
+
+# Local assistant state
+.codex

@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -73,3 +73,26 @@ class ReleasePlan(BaseModel):
     rollback_plan: list[str]
     requires_approval: bool
     dry_run_only: bool
+
+
+class AgentReleaseRequest(BaseModel):
+    user_input: str = Field(
+        ...,
+        examples=[
+            "把 user-service 发布到 test，镜像 tag 是 nginx:1.26",
+            "帮我检查 user-service 能不能发布到 test，镜像 nginx:latest",
+            "把 user-service 发布到 prod，镜像 tag 是 nginx:1.26",
+        ],
+    )
+    debug: bool = False
+
+
+class ToolCallTrace(BaseModel):
+    tool_name: str
+    arguments: dict[str, Any]
+    output: dict[str, Any]
+
+
+class AgentReleaseResponse(BaseModel):
+    answer: str
+    tool_calls: list[ToolCallTrace]

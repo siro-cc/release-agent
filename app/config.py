@@ -1,4 +1,9 @@
+import os
+
+from dotenv import load_dotenv
 from pydantic import BaseModel
+
+load_dotenv()
 
 
 class Settings(BaseModel):
@@ -6,6 +11,9 @@ class Settings(BaseModel):
     denied_namespaces: set[str] = {"prod"}
     dry_run_only: bool = True
 
+    openai_api_key: str | None = os.getenv("OPENAI_API_KEY")
+    openai_model: str = os.getenv("OPENAI_MODEL", "gpt-4.1")
+    openai_base_url: str | None = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
 
 settings = Settings()
 

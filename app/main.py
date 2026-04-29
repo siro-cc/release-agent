@@ -1,6 +1,8 @@
 from fastapi import FastAPI, HTTPException
 
+from app.agent.planner import ReleaseAgentError, run_release_agent
 from app.schemas import (
+    AgentReleaseRequest,
     DeploymentQuery,
     DiffManifestRequest,
     ImageTagRequest,
@@ -14,7 +16,7 @@ from app.tools.release_tools import generate_release_plan, validate_image_tag
 app = FastAPI(
     title="K8s Release Agent",
     description="Dry-run k8s release planning agent tools",
-    version="0.1.0",
+    version="0.2.0",
 )
 
 
@@ -73,3 +75,15 @@ def api_generate_release_plan(req: ReleasePlanRequest):
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+
+@app.post("/agent/release-plan")
+def api_agent_release_plan(req: AgentReleaseRequest):
+    try:
+        return run_release_agent(
+            user_input=req.user_input,
+            debug=req.debug,
+        )
+    except ReleaseAgentError as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
