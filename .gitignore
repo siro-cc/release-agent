@@ -14,3 +14,6 @@ wheels/
 
 # Local assistant state
 .codex
+
+# Local runtime data
+data/*.db

@@ -96,3 +96,42 @@ class ToolCallTrace(BaseModel):
 class AgentReleaseResponse(BaseModel):
     answer: str
     tool_calls: list[ToolCallTrace]
+
+
+class CreateReleaseRunRequest(BaseModel):
+    namespace: str = Field(..., examples=["test"])
+    deployment: str = Field(..., examples=["user-service"])
+    target_image: str = Field(..., examples=["nginx:1.26"])
+    requested_by: str = Field(default="local-user")
+
+
+class CreateReleaseRunResponse(BaseModel):
+    run_id: str
+    status: str
+    allowed: bool
+    blocked_reason: str | None = None
+    approval_phrase: str | None = None
+    plan: dict[str, Any]
+
+
+class ApproveReleaseRunRequest(BaseModel):
+    approval_text: str = Field(..., examples=["APPROVE abc1234"])
+    approved_by: str = Field(default="local-user")
+
+
+class ExecuteReleaseRunRequest(BaseModel):
+    executed_by: str = Field(default="local-user")
+    timeout_seconds: int = Field(default=60, ge=10, le=300)
+
+
+class RollbackReleaseRunRequest(BaseModel):
+    approval_text: str = Field(..., examples=["ROLLBACK abc123"])
+    rollback_by: str = Field(default="local-user")
+    timeout_seconds: int = Field(default=60, ge=10, le=300)
+
+
+class ReleaseRunResponse(BaseModel):
+    run_id: str
+    status: str
+    message: str
+    data: dict[str, Any] = Field(default_factory=dict)

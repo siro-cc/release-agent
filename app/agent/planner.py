@@ -40,7 +40,10 @@ def run_release_agent(user_input: str, debug: bool = False) -> AgentReleaseRespo
     if not settings.openai_api_key:
         raise ReleaseAgentError("OPENAI_API_KEY is not configured")
 
-    client = OpenAI(api_key=settings.openai_api_key)
+    client = OpenAI(
+        api_key=settings.openai_api_key,
+        base_url=settings.openai_base_url,
+    )
 
     input_items: list[dict[str, Any]] = [
         {
